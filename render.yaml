@@ -31,6 +31,11 @@ services:
         value: "52428800"
       - key: DOCLING_SERVE_MAX_NUM_PAGES
         value: "300"
+      # One server process. Uvicorn otherwise starts one per CPU (from Render's
+      # WEB_CONCURRENCY), and each keeps its own task list and model copy, so
+      # async result requests can land on the wrong process and get a 404.
+      - key: UVICORN_WORKERS
+        value: "1"
       # One conversion at a time keeps memory within the plan.
       - key: DOCLING_SERVE_ENG_LOC_NUM_WORKERS
         value: "1"
