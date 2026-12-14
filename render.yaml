@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+#
+# Docling Serve on Render: https://github.com/docling-project/docling-serve
+services:
+  # Converts PDFs, Office files, HTML, and images to Markdown, JSON, and more,
+  # with layout analysis, table structure, and OCR. Includes a web UI at /ui.
+  - type: web
+    name: docling
+    runtime: image
+    image:
+      # CPU-only image with the default models baked in.
+      url: quay.io/docling-project/docling-serve-cpu:v1.42.0
+    # The layout and table models need about 4 GB of memory.
+    plan: pro
+    region: virginia
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "5001"
+      # Send as the `X-Api-Key` header. The UI asks for it on first visit.
+      - key: DOCLING_SERVE_API_KEY
+        generateValue: true
+      - key: DOCLING_SERVE_ENABLE_UI
+        value: "true"
+      # Callbacks POST results to any URL, including private addresses on
+      # Render's network, so they're off. URL sources are checked upstream.
+      - key: DOCLING_SERVE_ENABLE_CALLBACKS
+        value: "false"
+      # Limits for a public endpoint. Upstream's defaults are unlimited.
+      - key: DOCLING_SERVE_MAX_FILE_SIZE
+        value: "52428800"
+      - key: DOCLING_SERVE_MAX_NUM_PAGES
+        value: "300"
+      # One conversion at a time keeps memory within the plan.
+      - key: DOCLING_SERVE_ENG_LOC_NUM_WORKERS
+        value: "1"
